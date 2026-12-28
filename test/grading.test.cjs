@@ -197,3 +197,38 @@ test("readSaved refuses damaged or foreign data and accepts its own", () => {
   const good = { v: 1, title: "", unit: "in", sizesText: "S, M", base: "s", rows: [row({ base: "40" })] };
   assert.deepEqual(G.readSaved(JSON.stringify(good)).state, good);
 });
+
+// Review fixes (MSME-416 review, 29 Dec 2026).
+test("readSaved refuses a saved chart with no title or base (it broke Print and showed 'undefined')", () => {
+  const good = { v: 1, title: "", unit: "cm", sizesText: "S, M", base: "", rows: [] };
+  assert.equal(G.readSaved(JSON.stringify(good)).ok, true);
+  for (const k of ["title", "base"]) {
+    const bad = Object.assign({}, good); delete bad[k];
+    assert.equal(G.readSaved(JSON.stringify(bad)).ok, false, k);
+    assert.equal(G.readSaved(JSON.stringify(Object.assign({}, good, { [k]: 5 }))).ok, false, k);
+  }
+});
+
+test("a fraction's numerator is capped like a whole number, so pasted digits cannot become a huge value", () => {
+  assert.equal(G.parseMeasure("99999999999999999999/32", "in", false).ok, false);
+  assert.equal(G.parseMeasure("1000000/2", "in", false).ok, false);
+  assert.equal(G.parseMeasure("45/32", "in", false).v, 45 * 125);
+});
+
+test("choosing another base size with base values typed asks first; a first choice does not", () => {
+  const s = { base: "m", rows: [row({ base: "54" })] };
+  assert.equal(G.rebaseNeedsConfirm(s, "xl"), true);
+  assert.equal(G.rebaseNeedsConfirm(s, "m"), false);
+  assert.equal(G.rebaseNeedsConfirm(s, ""), false);
+  assert.equal(G.rebaseNeedsConfirm({ base: "", rows: s.rows }, "xl"), false);
+  assert.equal(G.rebaseNeedsConfirm({ base: "m", rows: [row({ base: " " })] }, "xl"), false);
+});
+
+test("on a phone, where the unit column header is hidden, each measurement block names its unit", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const css = fs.readFileSync(path.join(__dirname, "../assets/tool.css"), "utf8");
+  const app = fs.readFileSync(path.join(__dirname, "../assets/app.js"), "utf8");
+  const phone = css.slice(css.indexOf("@media screen and (max-width:620px)"), css.indexOf("@media print"));
+  assert.match(phone, /\.chart tbody th::after \{ content:" \(" attr\(data-unit\) "\)"/);
+  assert.match(app, /el\("th", \{ scope: "row", "data-unit": u \}, r\.name\)/);
+});

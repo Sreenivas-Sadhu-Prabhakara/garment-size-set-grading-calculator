@@ -47,7 +47,7 @@
       var whole = m[1] === undefined ? 0 : parseInt(m[1], 10), num = parseInt(m[2], 10), den = parseInt(m[3], 10);
       if (DENOMS.indexOf(den) < 0) return fail(q + ": use a fraction in halves, quarters, 8ths, 16ths or 32nds");
       if (m[1] !== undefined && num >= den) return fail(q + ": the fraction after the whole number must be less than 1");
-      if (String(whole).length > MAX_INT_DIGITS) return fail(q + ": too large");
+      if (String(whole).length > MAX_INT_DIGITS || m[2].length > MAX_INT_DIGITS) return fail(q + ": too large");
       v = whole * u.scale + num * (u.scale / den);
     } else {
       m = /^(\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})?(?:\.(\d+))?$/.exec(s);
@@ -272,12 +272,20 @@
     });
   }
 
+  /* Base values are measurements taken on the base size: choosing another base re-reads them as that
+     size's measurements, so the page asks first. */
+  function rebaseNeedsConfirm(state, to) {
+    return !!state.base && !!to && to !== state.base &&
+      (state.rows || []).some(function (r) { return String(r.base || "").trim() !== ""; });
+  }
+
   /* A saved chart read back from storage: refuse anything that is not the shape this tool wrote. */
   function readSaved(text) {
     if (text === null || text === undefined) return { ok: true, state: null };
     var d;
     try { d = JSON.parse(text); } catch (e) { return { ok: false, msg: "the saved chart is not readable (" + e.message + ")" }; }
-    if (!d || typeof d !== "object" || d.v !== 1 || !Array.isArray(d.rows) || typeof d.sizesText !== "string" || !UNITS[d.unit]) {
+    if (!d || typeof d !== "object" || d.v !== 1 || !Array.isArray(d.rows) || typeof d.sizesText !== "string" ||
+        typeof d.title !== "string" || typeof d.base !== "string" || !UNITS[d.unit]) {
       return { ok: false, msg: "the saved chart is not in the form this tool writes" };
     }
     var okRow = function (r) {
@@ -291,7 +299,7 @@
   var api = {
     UNITS: UNITS, LARGE_STEP_PCT: LARGE_STEP_PCT,
     parseMeasure: parseMeasure, parseSizes: parseSizes, sizeKey: sizeKey, stepKey: stepKey,
-    format: format, rowStyle: rowStyle, grade: grade, clearValues: clearValues, hasValues: hasValues, readSaved: readSaved
+    format: format, rowStyle: rowStyle, grade: grade, clearValues: clearValues, hasValues: hasValues, rebaseNeedsConfirm: rebaseNeedsConfirm, readSaved: readSaved
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Grading = api;

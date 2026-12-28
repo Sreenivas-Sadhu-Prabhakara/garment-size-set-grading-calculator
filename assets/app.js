@@ -139,7 +139,7 @@
     var tb = el("tbody");
     res.rows.forEach(function (r) {
       var tr = el("tr");
-      tr.appendChild(el("th", { scope: "row" }, r.name));
+      tr.appendChild(el("th", { scope: "row", "data-unit": u }, r.name));
       sizes.forEach(function (z, i) {
         var v = r.values[i], bad = r.bad.indexOf(i) >= 0;
         var td = el("td", { class: "num" + (i === res.baseIdx ? " base" : "") + (bad || v === null ? " badcell" : ""), "data-label": z.label + (i === res.baseIdx ? " (base)" : "") });
@@ -166,7 +166,12 @@
 
   $("title").addEventListener("input", function () { state.title = this.value; changed(false); });
   $("sizes").addEventListener("input", function () { state.sizesText = this.value; changed(true); });
-  $("base").addEventListener("change", function () { state.base = this.value; changed(true); });
+  $("base").addEventListener("change", function () {
+    var to = this.value, label = this.options[this.selectedIndex].text;
+    if (G.rebaseNeedsConfirm(state, to) && !window.confirm("Make " + label + " the base size? The base values you typed will now be read as " + label +
+      " measurements and every other size moves with them. Cancel if they were measured on another size.")) { renderSizes(); return; }
+    state.base = to; changed(true);
+  });
   document.querySelectorAll("[data-preset]").forEach(function (b) {
     b.addEventListener("click", function () { state.sizesText = b.getAttribute("data-preset"); $("sizes").value = state.sizesText; changed(true); });
   });

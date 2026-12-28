@@ -47,6 +47,7 @@
   .chart, .chart tbody, .chart tr, .chart th, .chart td { display:block; width:100%; }
   .chart tr { border:1px solid var(--line); border-radius:8px; margin:0 0 10px; padding:4px 10px; }
   .chart tbody th { border-bottom:1px solid var(--line-2); font-size:.95rem; }
+  .chart tbody th::after { content:" (" attr(data-unit) ")"; font-weight:400; color:var(--ink-2); } /* the column header with the unit is hidden here */
   .chart td { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); }
   .chart td:last-child { border-bottom:none; }
   .chart td::before { content:attr(data-label); font-family:var(--sans); color:var(--ink-2); font-weight:600; }
