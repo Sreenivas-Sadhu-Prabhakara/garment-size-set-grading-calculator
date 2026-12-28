@@ -1,0 +1,68 @@
+/* Tool-specific layout on top of the shared Open MSME style.css. */
+[hidden] { display:none !important; }
+.wrap > section.card { margin:22px 0; }
+.lbl { display:block; font-size:.85rem; font-weight:600; color:var(--ink-2); margin-bottom:5px; }
+.fine { font-size:.82rem; color:var(--ink-3); margin:6px 0 12px; }
+.presets { margin-top:8px; }
+@media (max-width:620px){ .row2 { grid-template-columns:1fr; } }
+
+/* measurement rows */
+.mrow { border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px 14px; margin:0 0 12px; background:var(--surface-2); }
+.mrow-h { font-size:.8rem; font-family:var(--mono); color:var(--ink-3); font-weight:600; margin:0 0 8px; letter-spacing:0; }
+.mgrid { display:grid; grid-template-columns:1fr; gap:0 12px; }
+@media (min-width:700px){ .mgrid { grid-template-columns:1.4fr 1fr 1fr 1fr; } }
+.mgrid > *, .steps > * { min-width:0; }
+.steps { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:0 12px; padding-top:4px; border-top:1px dashed var(--line-2); }
+.steps .field > label { font-family:var(--mono); }
+.rm { font:inherit; font-size:.82rem; cursor:pointer; background:var(--surface); border:1px solid var(--line-2); color:var(--ink-2); border-radius:7px; padding:6px 12px; }
+.rm:hover { color:var(--ink); border-color:var(--ink-3); }
+
+/* messages */
+.msgs { margin:8px 0; padding-left:20px; font-size:.88rem; color:var(--ink-2); }
+.msgs:empty { display:none; }
+.msgs li { margin:3px 0; }
+.msgs.bad li::marker { color:var(--bad); }
+.msgs.warn li::marker { color:var(--warn); }
+.status { font-weight:600; font-size:.95rem; padding:10px 14px; border-radius:8px; border:1px solid var(--line); border-left:4px solid var(--line-2); background:var(--surface-2); color:var(--ink); }
+.status.ok { border-left-color:var(--ok); }
+.status.bad { border-left-color:var(--bad); }
+.note.bad { border-left-color:var(--bad); color:var(--ink-2); margin-top:22px; }
+.note.bad p { margin:0 0 8px; }
+
+/* chart */
+.scroll { overflow-x:auto; margin-top:12px; }
+.chart th, .chart td { white-space:nowrap; }
+.chart thead th { font-size:.8rem; color:var(--ink-2); font-weight:700; }
+.chart th.num { text-align:right; }
+.chart .base { background:color-mix(in srgb,var(--tool) 10%,var(--surface)); }
+.chart td.badcell { color:var(--bad); font-weight:700; }
+.chart td.rule { white-space:normal; font-size:.8rem; color:var(--ink-2); min-width:12em; }
+.example th[scope=row] { font-weight:600; }
+.vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.print-head { display:none; }
+
+/* On a phone each measurement becomes its own block, every value beside its size label. */
+@media screen and (max-width:620px) {
+  .chart thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .chart, .chart tbody, .chart tr, .chart th, .chart td { display:block; width:100%; }
+  .chart tr { border:1px solid var(--line); border-radius:8px; margin:0 0 10px; padding:4px 10px; }
+  .chart tbody th { border-bottom:1px solid var(--line-2); font-size:.95rem; }
+  .chart td { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); }
+  .chart td:last-child { border-bottom:none; }
+  .chart td::before { content:attr(data-label); font-family:var(--sans); color:var(--ink-2); font-weight:600; }
+  .chart td.rule { min-width:0; white-space:normal; text-align:right; }
+  .chart td.base { border-radius:4px; }
+}
+
+@media print {
+  .hero, .editor, .prose, #storage-problem, .note { display:none !important; }
+  .print-head { display:block; }
+  .print-head p { margin:0 0 4px; font-size:.85rem; }
+  .print-head .ph-title { font-size:1.2rem; font-weight:800; }
+  .result h2 { display:none; }
+  .scroll { overflow:visible; }
+  .chart { font-size:9.5pt; }
+  .chart th, .chart td { border:1px solid #999; padding:4px 6px; }
+  .chart .base { background:#eee; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .status { border:2px solid #000; }
+}

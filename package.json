@@ -1,0 +1,6 @@
+{
+  "name": "garment-size-set-grading-calculator",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

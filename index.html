@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Garment size-set grading calculator · Open MSME</title>
+  <meta name="description" content="Enter base-size measurements and grade increments to get an exact graded measurement chart across a whole size set, ready to print. Free, runs in your browser, nothing leaves your device.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Garment size-set grading calculator · Open MSME">
+  <meta property="og:description" content="Base-size measurements plus grade rules in, an exact printable graded chart for S–XXL or numeric sizes out.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">size-set grading</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Textiles &amp; apparel · India &amp; Philippines</div>
+        <h1>Garment size-set grading calculator</h1>
+        <p class="lede">Type the base-size measurements and the grade increment for each one. You get the full graded chart across the size set, worked out exactly and ready to print, before anyone cuts a lot.</p>
+        <div class="who">
+          <span class="pill">Pattern makers</span>
+          <span class="pill">Tailoring units</span>
+          <span class="pill">Dress designers</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div id="storage-problem" class="note bad" role="alert" hidden>
+        <p id="storage-msg"></p>
+        <p>Nothing has been overwritten. Changes you make now are <strong>not saved</strong> until you choose to start fresh.</p>
+        <div class="btnrow"><button class="btn ghost" id="start-fresh" type="button">Discard the saved chart and start fresh</button></div>
+      </div>
+
+      <section class="card editor">
+        <h2>1. Size set</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="title">Style or chart name <span class="hint">optional, printed on the chart</span></label>
+            <input type="text" id="title" autocomplete="off" placeholder="e.g. Men's polo, style no.">
+          </div>
+          <div class="field">
+            <span class="lbl" id="unit-lbl">Unit</span>
+            <div class="seg" role="group" aria-labelledby="unit-lbl">
+              <button type="button" data-unit="cm" aria-pressed="true">cm</button>
+              <button type="button" data-unit="in" aria-pressed="false">inch</button>
+            </div>
+            <p class="fine">cm: up to 2 decimals. Inch: decimals (up to 3) or fractions such as 22 1/2, 3/8, ¼.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="sizes">Sizes, smallest first, separated by commas</label>
+          <input type="text" id="sizes" autocomplete="off" placeholder="e.g. S, M, L, XL, XXL  or  28, 30, 32, 34, 36">
+          <div class="seg presets" role="group" aria-label="Fill the size list">
+            <button type="button" data-preset="S, M, L, XL, XXL">S–XXL</button>
+            <button type="button" data-preset="XS, S, M, L, XL, XXL, XXXL">XS–XXXL</button>
+            <button type="button" data-preset="28, 30, 32, 34, 36, 38, 40">28–40</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="base">Base size <span class="hint">the size your base measurements come from</span></label>
+          <select id="base"></select>
+        </div>
+        <ul id="size-msgs" class="msgs"></ul>
+      </section>
+
+      <section class="card editor">
+        <h2>2. Measurements and grade rules</h2>
+        <p class="fine">The <strong>increment</strong> is how much the measurement grows from one size to the next size on its right. The calculator adds it for sizes above the base and subtracts it for sizes below. Type 0 if a measurement does not change. Enter the base value and the increment the same way: both full circumference, or both measured flat (half).</p>
+        <div id="rows"></div>
+        <div class="btnrow">
+          <button class="btn ghost" id="add-row" type="button">Add a measurement</button>
+          <button class="btn ghost" id="clear-all" type="button">Clear the chart</button>
+        </div>
+      </section>
+
+      <section class="card result" aria-labelledby="chart-h">
+        <h2 id="chart-h">3. Graded measurement chart</h2>
+        <div class="print-head">
+          <p class="ph-title" id="p-title"></p>
+          <p id="p-meta"></p>
+        </div>
+        <div id="status" role="status"></div>
+        <ul id="errors" class="msgs bad"></ul>
+        <ul id="warnings" class="msgs warn"></ul>
+        <div class="scroll" tabindex="0" role="region" aria-label="Graded chart">
+          <table class="breakdown chart" id="chart"></table>
+        </div>
+        <p class="fine">Values are exact: each one is the base value plus or minus the typed increments, with no rounding. The base size is marked. Check a sample size against the pattern before cutting.</p>
+        <div class="btnrow">
+          <button class="btn primary" id="print" type="button">Print / Save PDF</button>
+        </div>
+      </section>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>Grading makes the other sizes of a style from one base size. For each point of measure you give the base-size value and the <strong>grade increment</strong>: the change from one size to the next. The chart walks out from the base: one size up is base + increment, two sizes up is base + two increments, and one size down is base − increment.</p>
+        <p>Choose <strong>Same every step</strong> when the increment is constant across the set. Choose <strong>Different per step</strong> when it changes, for example +4 cm up to L and +5 cm from L to XXL, or when numeric sizes do not step evenly.</p>
+        <p>Every figure is held as a whole number of hundredths of a centimetre (or 4000ths of an inch, so both 1/32 inch and 0.001 inch are exact), so adding many small increments never drifts.</p>
+
+        <h2>Worked example (made up)</h2>
+        <p>The figures below are invented to show the arithmetic. They are not a size standard: use your own pattern's measurements.</p>
+        <p>Sizes S, M, L, XL, XXL with base M. Chest 104 cm, same every step, +4. Body length 70 cm, different per step: S→M +1.5, M→L +1.5, L→XL +2, XL→XXL +2.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Worked example">
+          <table class="breakdown example">
+            <thead><tr><th scope="col">Measurement</th><th scope="col" class="num">S</th><th scope="col" class="num">M (base)</th><th scope="col" class="num">L</th><th scope="col" class="num">XL</th><th scope="col" class="num">XXL</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Chest</th><td class="num">100</td><td class="num">104</td><td class="num">108</td><td class="num">112</td><td class="num">116</td></tr>
+              <tr><th scope="row">Body length</th><td class="num">68.5</td><td class="num">70.0</td><td class="num">71.5</td><td class="num">73.5</td><td class="num">75.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>By hand: XXL chest = 104 + 3 × 4 = 116. XXL body length = 70 + 1.5 + 2 + 2 = 75.5. S body length = 70 − 1.5 = 68.5.</p>
+
+        <details class="assumptions">
+          <summary>What the calculator checks, and what it does not</summary>
+          <ul>
+            <li>A blank increment is an error, never read as 0. A size that depends on a missing or unreadable figure shows “—”, and the chart is marked incomplete on screen and on paper.</li>
+            <li>A comma is read only as a thousands separator (1,000 or 1,00,000). “1,5” is refused, not read as 15: use a point for decimals.</li>
+            <li>A size that works out at zero or less is flagged. A negative increment, or a step larger than 20% of the base value, is warned about. The 20% is this tool's own typo check, not an industry rule.</li>
+            <li>Sizes typed twice (M and m, XXL and 2XL) are refused. Sizes out of small-to-large order, and numeric sizes that do not step evenly, are warned about.</li>
+            <li>Changing the size set never moves a per-step increment onto a different step: a step that no longer exists is set aside and named, and new steps start blank.</li>
+            <li>Switching between cm and inch empties every number, because a figure typed in one unit is wrong in the other. Nothing is converted.</li>
+            <li>It does not set grade rules, size standards, ease or tolerances: those are yours. It does not grade the pattern pieces themselves (no nested pattern or CAD output).</li>
+          </ul>
+        </details>
+        <div class="note">Your chart is saved only in this browser on this device (local storage). Clearing the browser's site data deletes it. Nothing is sent anywhere.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/grading.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
